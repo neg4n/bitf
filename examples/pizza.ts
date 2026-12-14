@@ -1,8 +1,5 @@
-import {
-  type Bitflag,
-  bitflag,
-  defineBitflags,
-} from '../src/index'
+import { bitflag, defineBitflags } from '../src/index'
+import type { Bitflag } from '../src/index'
 
 // This should probably live in a file shared between frontend/backend contexts
 const Toppings = defineBitflags({
@@ -18,7 +15,7 @@ const Toppings = defineBitflags({
 // Can be mapped on frontend using InferBitflagsDefinitions<typeof Toppings> and .describe() function
 type PizzaOrderPreferences = Readonly<{
   desiredSize: 'small' | 'medium' | 'large'
-  toppingsToAdd: Bitflag 
+  toppingsToAdd: Bitflag
   toppingsToRemove: Bitflag
 }>
 
@@ -27,8 +24,9 @@ export async function configurePizzaOrder({
   toppingsToAdd,
   toppingsToRemove,
 }: PizzaOrderPreferences) {
-  if (bitflag(toppingsToRemove).has(Toppings.CHEESE))
+  if (bitflag(toppingsToRemove).has(Toppings.CHEESE)) {
     throw new Error('Cheese is always included in our pizzas!')
+  }
 
   const defaultPizza = bitflag().add(Toppings.CHEESE, Toppings.PEPPERONI)
   const pizzaAfterRemoval = processToppingsRemoval(defaultPizza, toppingsToRemove)
@@ -44,24 +42,36 @@ export async function configurePizzaOrder({
     size: desiredSize,
     pizza: finalPizza,
     metadata: {
-      hawaiianPizzaDiscount: bitflag(finalPizza)
-       .hasExact(Toppings.CHEESE, Toppings.HAM, Toppings.PINEAPPLE)
-    }
+      hawaiianPizzaDiscount: bitflag(finalPizza).hasExact(
+        Toppings.CHEESE,
+        Toppings.HAM,
+        Toppings.PINEAPPLE
+      ),
+    },
   }
 }
 
 function processToppingsRemoval(currentPizza: Bitflag, toppingsToRemove: Bitflag) {
-  if (toppingsToRemove) return bitflag(currentPizza).remove(toppingsToRemove)
+  if (toppingsToRemove) {
+    return bitflag(currentPizza).remove(toppingsToRemove)
+  }
   return currentPizza
 }
 
 function validateMeatAddition(currentPizza: Bitflag, toppingsToAdd: Bitflag) {
-  const currentHasMeat = bitflag(currentPizza)
-    .hasAny(Toppings.PEPPERONI, Toppings.BACON, Toppings.HAM)
+  const currentHasMeat = bitflag(currentPizza).hasAny(
+    Toppings.PEPPERONI,
+    Toppings.BACON,
+    Toppings.HAM
+  )
 
-  const requestingMeat = bitflag(toppingsToAdd)
-    .hasAny(Toppings.PEPPERONI, Toppings.BACON, Toppings.HAM)
+  const requestingMeat = bitflag(toppingsToAdd).hasAny(
+    Toppings.PEPPERONI,
+    Toppings.BACON,
+    Toppings.HAM
+  )
 
-  if (currentHasMeat && requestingMeat)
+  if (currentHasMeat && requestingMeat) {
     throw new Error('Only one type of meat is allowed per pizza!')
+  }
 }

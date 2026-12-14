@@ -1,4 +1,4 @@
-import { defineBitflags } from '../../src/index'
+import { defineBitflags } from '../../src/index.ts'
 
 export const FLAGS = defineBitflags({
   NONE: 0,
@@ -38,7 +38,7 @@ export const OPERATIONS = [
 
 export type OperationName = (typeof OPERATIONS)[number]
 
-export type BenchmarkResult = {
+export interface BenchmarkResult {
   name: string
   ops: number
   rme: number
@@ -47,7 +47,7 @@ export type BenchmarkResult = {
   sd?: number
 }
 
-export type SuiteResults = {
+export interface SuiteResults {
   implementation: 'bitf' | 'json'
   results: Map<OperationName, BenchmarkResult>
   totalTime: number

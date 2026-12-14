@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  type Bitflag,
-  bitflag,
-  defineBitflags,
-  type InferBitflagsDefinitions,
-  isBitflag,
-  makeBitflag,
-  unwrapBitflag,
-} from '../src/index'
+import { bitflag, defineBitflags, isBitflag, makeBitflag, unwrapBitflag } from '../src/index'
 
-describe('defineBitflags', () => {
+describe(defineBitflags, () => {
   it('should create a frozen bitflags object', () => {
     const flags = defineBitflags({
       READ: 1 << 0,
@@ -225,7 +217,7 @@ describe('bitflag operations', () => {
     })
   })
 
-  describe('describe', () => {
+  describe(describe, () => {
     it('should describe flags with definitions', () => {
       const perms = bitflag(Permissions.READ | Permissions.WRITE)
       const descriptions = [...perms.describe(Permissions)]
@@ -417,7 +409,7 @@ describe('bitflag operations', () => {
 
     it('should handle edge case with maximum value', () => {
       const flags = defineBitflags({
-        MAX_VALUE: 0x7fffffff,
+        MAX_VALUE: 0x7f_ff_ff_ff,
       })
 
       const maxFlag = bitflag(flags.MAX_VALUE)
@@ -490,18 +482,18 @@ describe('bitflag operations', () => {
 })
 
 describe('utility functions', () => {
-  describe('isBitflag', () => {
+  describe(isBitflag, () => {
     it('should validate valid bitflags', () => {
       expect(isBitflag(0)).toBe(true)
       expect(isBitflag(1)).toBe(true)
       expect(isBitflag(255)).toBe(true)
-      expect(isBitflag(0x7fffffff)).toBe(true)
+      expect(isBitflag(0x7f_ff_ff_ff)).toBe(true)
     })
 
     it('should reject invalid values', () => {
       expect(isBitflag(-1)).toBe(false)
       expect(isBitflag(1.5)).toBe(false)
-      expect(isBitflag(0x80000000)).toBe(false)
+      expect(isBitflag(0x80_00_00_00)).toBe(false)
       expect(isBitflag('1')).toBe(false)
       expect(isBitflag(null)).toBe(false)
       expect(isBitflag(undefined)).toBe(false)
@@ -509,7 +501,7 @@ describe('utility functions', () => {
     })
   })
 
-  describe('unwrapBitflag', () => {
+  describe(unwrapBitflag, () => {
     it('should unwrap bitflag to number', () => {
       const flags = defineBitflags({
         FLAG_A: 1 << 0,
@@ -537,7 +529,7 @@ describe('defineBitflags error handling', () => {
 
     expect(() => {
       defineBitflags({
-        NAN_VALUE: NaN,
+        NAN_VALUE: Number.NaN,
       })
     }).toThrow(
       'Invalid bitflag value for "NAN_VALUE": NaN. Must be a non-negative integer within 31-bit range.'
@@ -565,7 +557,7 @@ describe('defineBitflags error handling', () => {
   it('should throw error for values exceeding 31-bit range', () => {
     expect(() => {
       defineBitflags({
-        TOO_LARGE: 0x80000000,
+        TOO_LARGE: 0x80_00_00_00,
       })
     }).toThrow(
       'Invalid bitflag value for "TOO_LARGE": 2147483648. Must be a non-negative integer within 31-bit range.'
@@ -573,7 +565,7 @@ describe('defineBitflags error handling', () => {
 
     expect(() => {
       defineBitflags({
-        WAY_TOO_LARGE: 0xffffffff,
+        WAY_TOO_LARGE: 0xff_ff_ff_ff,
       })
     }).toThrow(
       'Invalid bitflag value for "WAY_TOO_LARGE": 4294967295. Must be a non-negative integer within 31-bit range.'
@@ -688,7 +680,7 @@ describe('complex real-world scenarios', () => {
     expect(adminAction.hasAny(Actions.MODIFICATION)).toBe(true)
 
     const logEntry = [...adminAction.describe(Actions)]
-    expect(logEntry.length).toBe(3)
+    expect(logEntry).toHaveLength(3)
     expect(logEntry.find(entry => entry.name === 'DELETE')).toBeDefined()
     expect(logEntry.find(entry => entry.name === 'ADMIN_ACTION')).toBeDefined()
     expect(logEntry.find(entry => entry.name === 'CRITICAL')).toBeDefined()
@@ -701,16 +693,16 @@ describe('32-bit boundary and edge cases', () => {
       BIT_0: 1 << 0,
       BIT_15: 1 << 15,
       BIT_30: 1 << 30,
-      MAX_VALUE: 0x7fffffff,
+      MAX_VALUE: 0x7f_ff_ff_ff,
     })
 
     const bf30 = bitflag(flags.BIT_30)
-    expect(bf30.value).toBe(1073741824)
+    expect(bf30.value).toBe(1_073_741_824)
     expect(bf30.toString()).toBe('1073741824')
-    expect(bf30.valueOf()).toBe(1073741824)
+    expect(bf30.valueOf()).toBe(1_073_741_824)
 
     const maxBf = bitflag(flags.MAX_VALUE)
-    expect(maxBf.value).toBe(0x7fffffff)
+    expect(maxBf.value).toBe(0x7f_ff_ff_ff)
     expect(maxBf.has(flags.BIT_0, flags.BIT_15, flags.BIT_30)).toBe(true)
   })
 
@@ -735,7 +727,7 @@ describe('32-bit boundary and edge cases', () => {
   })
 
   it('should handle all-bits-set scenarios', () => {
-    const allBits = 0x7fffffff
+    const allBits = 0x7f_ff_ff_ff
     const maxFlags = defineBitflags({
       ALL_BITS: allBits,
       SINGLE: 1,
@@ -771,7 +763,7 @@ describe('32-bit boundary and edge cases', () => {
     expect(mixed.has(Flags2.D)).toBe(false)
 
     const descriptions1 = [...mixed.describe(Flags1)]
-    expect(descriptions1.length).toBe(3)
+    expect(descriptions1).toHaveLength(3)
     expect(descriptions1.find(d => d.name === 'A')).toBeDefined()
     expect(descriptions1.find(d => d.name === 'B')).toBeDefined()
     expect(descriptions1.find(d => d.name === 'UNKNOWN_BIT_2')).toBeDefined()
@@ -808,7 +800,7 @@ describe('production reliability tests', () => {
       D: 8,
     })
 
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 100; i += 1) {
       const bf = bitflag(flags.A | flags.C)
       expect(bf.value).toBe(5)
       expect(bf.has(flags.A, flags.C)).toBe(true)
@@ -829,11 +821,11 @@ describe('production reliability tests', () => {
     const secondRun = [...bf.describe(flags)]
     const thirdRun = [...bf.describe(flags)]
 
-    expect(firstRun.length).toBe(3)
-    expect(secondRun.length).toBe(3)
-    expect(thirdRun.length).toBe(3)
+    expect(firstRun).toHaveLength(3)
+    expect(secondRun).toHaveLength(3)
+    expect(thirdRun).toHaveLength(3)
 
-    for (let i = 0; i < firstRun.length; i++) {
+    for (let i = 0; i < firstRun.length; i += 1) {
       expect(firstRun[i]?.name).toBe(secondRun[i]?.name)
       expect(secondRun[i]?.name).toBe(thirdRun[i]?.name)
       expect(firstRun[i]?.value).toBe(secondRun[i]?.value)
@@ -855,7 +847,7 @@ describe('production reliability tests', () => {
     let bf = bitflag()
     const startTime = Date.now()
 
-    for (let i = 0; i < 1000; i++) {
+    for (let i = 0; i < 1000; i += 1) {
       bf = bitflag(bf.add(flags.BIT_0))
       bf = bitflag(bf.toggle(flags.BIT_5))
       bf = bitflag(bf.remove(flags.BIT_10))
@@ -892,13 +884,13 @@ describe('production reliability tests', () => {
     expect(task5.has(flags.RUNNING)).toBe(false)
 
     const finalDescriptions = [...task5.describe(flags)]
-    expect(finalDescriptions.length).toBe(5)
+    expect(finalDescriptions).toHaveLength(5)
   })
 })
 
 describe('edge cases and performance', () => {
   it('should handle maximum 31-bit value', () => {
-    const maxFlag = 0x7fffffff
+    const maxFlag = 0x7f_ff_ff_ff
     const flags = defineBitflags({
       MAX: maxFlag,
     })
@@ -914,7 +906,7 @@ describe('edge cases and performance', () => {
     })
 
     const bf = bitflag(flags.BIT_30)
-    expect(bf.value).toBe(1073741824)
+    expect(bf.value).toBe(1_073_741_824)
     expect(bf.has(flags.BIT_30)).toBe(true)
   })
 

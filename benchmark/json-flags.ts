@@ -1,19 +1,19 @@
-export type JsonFlags = {
+export interface JsonFlags {
   flags: Set<string>
-  metadata?: Record<string, any>
+  metadata?: Record<string, unknown>
 }
 
-export type JsonFlagOperations = {
-  has(...flags: string[]): boolean
-  hasAny(...flags: string[]): boolean
-  hasExact(...flags: string[]): boolean
-  add(...flags: string[]): JsonFlags
-  remove(...flags: string[]): JsonFlags
-  toggle(...flags: string[]): JsonFlags
-  clear(): JsonFlags
+export interface JsonFlagOperations {
+  has: (...flags: string[]) => boolean
+  hasAny: (...flags: string[]) => boolean
+  hasExact: (...flags: string[]) => boolean
+  add: (...flags: string[]) => JsonFlags
+  remove: (...flags: string[]) => JsonFlags
+  toggle: (...flags: string[]) => JsonFlags
+  clear: () => JsonFlags
   value: JsonFlags
-  valueOf(): JsonFlags
-  toString(): string
+  valueOf: () => JsonFlags
+  toString: () => string
 }
 
 export function bitToFlagName(bit: number): string {
@@ -23,7 +23,7 @@ export function bitToFlagName(bit: number): string {
 export function numberToJsonFlags(value: number): JsonFlags {
   const flagsArray: string[] = []
 
-  for (let bit = 0; bit < 31; bit++) {
+  for (let bit = 0; bit < 31; bit += 1) {
     const mask = 1 << bit
     if (value & mask) {
       flagsArray.push(bitToFlagName(bit))
@@ -39,7 +39,7 @@ export function numberToJsonFlags(value: number): JsonFlags {
   }
 }
 
-export function jsonFlag(initialValue: number = 0): JsonFlagOperations {
+export function jsonFlag(initialValue = 0): JsonFlagOperations {
   let state = numberToJsonFlags(initialValue)
 
   return {
@@ -70,7 +70,7 @@ export function jsonFlag(initialValue: number = 0): JsonFlagOperations {
     },
 
     hasExact(...flagNames: string[]): boolean {
-      const currentFlags = Array.from(state.flags)
+      const currentFlags = [...state.flags]
 
       if (flagNames.length === 0) {
         return currentFlags.length === 0
@@ -181,7 +181,7 @@ export function jsonFlag(initialValue: number = 0): JsonFlagOperations {
     },
 
     valueOf(): JsonFlags {
-      const flagsArray = Array.from(state.flags)
+      const flagsArray = [...state.flags]
       return {
         flags: new Set(flagsArray),
         metadata: JSON.parse(JSON.stringify(state.metadata)),
@@ -191,7 +191,7 @@ export function jsonFlag(initialValue: number = 0): JsonFlagOperations {
     toString(): string {
       return JSON.stringify(
         {
-          flags: Array.from(state.flags),
+          flags: [...state.flags],
           metadata: state.metadata,
         },
         null,
@@ -213,11 +213,10 @@ export function defineJsonFlags(bitflags: Record<string, number>): Record<string
       jsonFlags[key] = `group_${key.toLowerCase()}`
     } else {
       const bitPos = Math.log2(value)
-      if (Number.isInteger(bitPos) && bitPos >= 0 && bitPos < 31) {
-        jsonFlags[key] = bitToFlagName(bitPos)
-      } else {
-        jsonFlags[key] = `composite_${key.toLowerCase()}`
-      }
+      jsonFlags[key] =
+        Number.isInteger(bitPos) && bitPos >= 0 && bitPos < 31
+          ? bitToFlagName(bitPos)
+          : `composite_${key.toLowerCase()}`
     }
   })
 

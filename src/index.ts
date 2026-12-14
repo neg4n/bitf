@@ -6,16 +6,16 @@ export type BitflagsDefinitions<T extends Record<string, number>> = {
   readonly [K in keyof T]: Tagged<T[K], 'Bitflag'>
 }
 
-export type InferBitflagsDefinitions<T extends BitflagsDefinitions<any>> =
+export type InferBitflagsDefinitions<T extends BitflagsDefinitions<Record<string, number>>> =
   T extends BitflagsDefinitions<infer U> ? { [K in keyof U]: Bitflag } : never
 
-type BitPosition = {
+interface BitPosition {
   exact: number
   remaining: number
   visual: string
 }
 
-type FlagDescription = {
+interface FlagDescription {
   name: string
   value: number
   decimal: string
@@ -25,25 +25,25 @@ type FlagDescription = {
   bitPosition: BitPosition
 }
 
-type BitflagOperations<T extends Record<string, number> = Record<string, number>> = {
-  has(...flags: Bitflag[]): boolean
-  hasAny(...flags: Bitflag[]): boolean
-  hasExact(...flags: Bitflag[]): boolean
-  add(...flags: Bitflag[]): Bitflag
-  remove(...flags: Bitflag[]): Bitflag
-  toggle(...flags: Bitflag[]): Bitflag
-  clear(): Bitflag
-  describe(flagDefinitions?: BitflagsDefinitions<T>): IterableIterator<FlagDescription>
+interface BitflagOperations<T extends Record<string, number> = Record<string, number>> {
+  has: (...flags: Bitflag[]) => boolean
+  hasAny: (...flags: Bitflag[]) => boolean
+  hasExact: (...flags: Bitflag[]) => boolean
+  add: (...flags: Bitflag[]) => Bitflag
+  remove: (...flags: Bitflag[]) => Bitflag
+  toggle: (...flags: Bitflag[]) => Bitflag
+  clear: () => Bitflag
+  describe: (flagDefinitions?: BitflagsDefinitions<T>) => IterableIterator<FlagDescription>
   value: number
-  valueOf(): number
-  toString(): string
+  valueOf: () => number
+  toString: () => string
 }
 
 export function defineBitflags<T extends Record<string, number>>(obj: T): BitflagsDefinitions<T> {
   const frozen = Object.freeze(obj)
 
   for (const [key, value] of Object.entries(frozen)) {
-    if (!Number.isInteger(value) || value < 0 || value > 0x7fffffff) {
+    if (!Number.isInteger(value) || value < 0 || value > 0x7f_ff_ff_ff) {
       throw new Error(
         `Invalid bitflag value for "${key}": ${value}. Must be a non-negative integer within 31-bit range.`
       )
@@ -55,8 +55,8 @@ export function defineBitflags<T extends Record<string, number>>(obj: T): Bitfla
 
 function combineFlags(flags: Bitflag[]): number {
   let result = 0
-  for (let i = 0; i < flags.length; i++) {
-    result |= flags[i] as unknown as number
+  for (const flag of flags) {
+    result |= flag as unknown as number
   }
   return result
 }
@@ -73,7 +73,7 @@ function createBitPosition(value: number): BitPosition {
   const bits = []
   const exactPositions = []
 
-  for (let i = 30; i >= 0; i--) {
+  for (let i = 30; i >= 0; i -= 1) {
     if (value & (1 << i)) {
       bits.push('[1]')
       exactPositions.push(i)
@@ -88,7 +88,7 @@ function createBitPosition(value: number): BitPosition {
   return {
     exact: maxPosition,
     remaining: 31 - maxPosition,
-    visual: visual,
+    visual,
   }
 }
 
@@ -99,37 +99,49 @@ export function bitflag<T extends Record<string, number> = Record<string, number
 
   return {
     has(...flags: Bitflag[]) {
-      if (flags.length === 0) return false
+      if (flags.length === 0) {
+        return false
+      }
       const combined = combineFlags(flags)
       return (value & combined) === combined
     },
 
     hasAny(...flags: Bitflag[]) {
-      if (flags.length === 0) return false
+      if (flags.length === 0) {
+        return false
+      }
       const combined = combineFlags(flags)
       return (value & combined) !== 0
     },
 
     hasExact(...flags: Bitflag[]) {
-      if (flags.length === 0) return value === 0
+      if (flags.length === 0) {
+        return value === 0
+      }
       const combined = combineFlags(flags)
       return value === combined
     },
 
     add(...flags: Bitflag[]) {
-      if (flags.length === 0) return value as Bitflag
+      if (flags.length === 0) {
+        return value as Bitflag
+      }
       const combined = combineFlags(flags)
       return (value | combined) as Bitflag
     },
 
     remove(...flags: Bitflag[]) {
-      if (flags.length === 0) return value as Bitflag
+      if (flags.length === 0) {
+        return value as Bitflag
+      }
       const combined = combineFlags(flags)
       return (value & ~combined) as Bitflag
     },
 
     toggle(...flags: Bitflag[]) {
-      if (flags.length === 0) return value as Bitflag
+      if (flags.length === 0) {
+        return value as Bitflag
+      }
       const combined = combineFlags(flags)
       return (value ^ combined) as Bitflag
     },
@@ -174,7 +186,7 @@ export function bitflag<T extends Record<string, number> = Record<string, number
       }
 
       if (!flagDefinitions || Object.keys(flagDefinitions).length === 0) {
-        for (let bit = 0; bit < 31; bit++) {
+        for (let bit = 0; bit < 31; bit += 1) {
           const mask = 1 << bit
           if (value & mask) {
             yield {
@@ -189,12 +201,12 @@ export function bitflag<T extends Record<string, number> = Record<string, number
           }
         }
       } else {
-        for (const flag of knownFlags) {
-          yield flag
+        for (const known of knownFlags) {
+          yield known
         }
 
         if (unknownBits !== 0) {
-          for (let bit = 0; bit < 31; bit++) {
+          for (let bit = 0; bit < 31; bit += 1) {
             const mask = 1 << bit
             if (unknownBits & mask) {
               yield {
@@ -226,6 +238,12 @@ export function bitflag<T extends Record<string, number> = Record<string, number
   }
 }
 
+export function isBitflag(value: unknown): value is Bitflag {
+  return (
+    typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 0x7f_ff_ff_ff
+  )
+}
+
 export function makeBitflag(value: number): Bitflag {
   if (isBitflag(value)) {
     return value
@@ -233,10 +251,6 @@ export function makeBitflag(value: number): Bitflag {
   throw new Error(
     'Value cannot be converted to Bitflag. Possible causes are: value exceeding 31 bits or value being a negative number.'
   )
-}
-
-export function isBitflag(value: unknown): value is Bitflag {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 0x7fffffff
 }
 
 export function unwrapBitflag(flag: Bitflag): number {

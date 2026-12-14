@@ -1,8 +1,9 @@
 import { Bench } from 'tinybench'
-import { defineJsonFlags, jsonFlag } from '../json-flags'
-import { BENCHMARK_CONFIG, FLAGS, type OperationName, type SuiteResults } from '../utils/setup'
+import { defineJsonFlags, jsonFlag } from '../json-flags.ts'
+import { BENCHMARK_CONFIG, FLAGS } from '../utils/setup.ts'
+import type { BenchmarkResult, OperationName, SuiteResults } from '../utils/setup.ts'
 
-const JSON_FLAGS = defineJsonFlags(FLAGS as any)
+const JSON_FLAGS = defineJsonFlags(FLAGS)
 
 export async function runJsonSuite(): Promise<SuiteResults> {
   const startTime = Date.now()
@@ -15,7 +16,7 @@ export async function runJsonSuite(): Promise<SuiteResults> {
 
   warmupBench.add('warmup', () => warmupFlag.has(JSON_FLAGS.FLAG_0))
 
-  for (let i = 0; i < BENCHMARK_CONFIG.warmupIterations; i++) {
+  for (let i = 0; i < BENCHMARK_CONFIG.warmupIterations; i += 1) {
     await warmupBench.run()
   }
 
@@ -28,49 +29,27 @@ export async function runJsonSuite(): Promise<SuiteResults> {
   })
 
   bench
-    .add('has(single)', () => {
-      return singleFlag.has(JSON_FLAGS.FLAG_0)
-    })
-    .add('has(double)', () => {
-      return multiFlags.has(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1)
-    })
-    .add('hasAny()', () => {
-      return multiFlags.hasAny(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_5)
-    })
-    .add('hasExact()', () => {
-      return multiFlags.hasExact(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1, JSON_FLAGS.FLAG_2)
-    })
+    .add('has(single)', () => singleFlag.has(JSON_FLAGS.FLAG_0))
+    .add('has(double)', () => multiFlags.has(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1))
+    .add('hasAny()', () => multiFlags.hasAny(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_5))
+    .add('hasExact()', () =>
+      multiFlags.hasExact(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1, JSON_FLAGS.FLAG_2)
+    )
 
-    .add('add(single)', () => {
-      return singleFlag.add(JSON_FLAGS.FLAG_5)
-    })
-    .add('add(multiple)', () => {
-      return singleFlag.add(JSON_FLAGS.FLAG_5, JSON_FLAGS.FLAG_6)
-    })
-    .add('remove(single)', () => {
-      return multiFlags.remove(JSON_FLAGS.FLAG_1)
-    })
-    .add('remove(multiple)', () => {
-      return allFlags.remove(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1)
-    })
-    .add('toggle()', () => {
-      return multiFlags.toggle(JSON_FLAGS.FLAG_5)
-    })
-    .add('clear()', () => {
-      return allFlags.clear()
-    })
+    .add('add(single)', () => singleFlag.add(JSON_FLAGS.FLAG_5))
+    .add('add(multiple)', () => singleFlag.add(JSON_FLAGS.FLAG_5, JSON_FLAGS.FLAG_6))
+    .add('remove(single)', () => multiFlags.remove(JSON_FLAGS.FLAG_1))
+    .add('remove(multiple)', () => allFlags.remove(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1))
+    .add('toggle()', () => multiFlags.toggle(JSON_FLAGS.FLAG_5))
+    .add('clear()', () => allFlags.clear())
 
-    .add('value', () => {
-      return multiFlags.value
-    })
-    .add('valueOf()', () => {
-      return multiFlags.valueOf()
-    })
+    .add('value', () => multiFlags.value)
+    .add('valueOf()', () => multiFlags.valueOf())
 
   console.log('   Running benchmarks...')
   await bench.run()
 
-  const results = new Map<OperationName, any>()
+  const results = new Map<OperationName, BenchmarkResult>()
 
   for (const task of bench.tasks) {
     const name = task.name as OperationName

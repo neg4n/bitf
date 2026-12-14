@@ -8,7 +8,7 @@ export default defineConfig({
     exclude: ['node_modules', 'dist'],
     typecheck: {
       enabled: true,
-      tsconfig: './tsconfig.json',
+      tsconfig: './tsconfig.test.json',
     },
     coverage: {
       reporter: ['text', 'html', 'lcov', 'json-summary', 'json'],
@@ -16,16 +16,15 @@ export default defineConfig({
         'node_modules/',
         'dist/',
         'test/',
-        'benchmark/',
         '**/*.d.ts',
-        'rollup.config.js',
+        'rolldown.config.ts',
         'vitest.config.ts',
       ],
     },
   },
   resolve: {
     alias: {
-      '@': new URL('./src', import.meta.url).pathname,
+      '@': new URL('src', import.meta.url).pathname,
     },
   },
 })

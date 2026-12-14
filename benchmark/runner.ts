@@ -1,15 +1,15 @@
-import { runbitfSuite } from './suites/bitf-suite'
-import { runJsonSuite } from './suites/json-suite'
-import { displayComparison, displaySingleSuite } from './utils/display'
+import { runbitfSuite } from './suites/bitf-suite.ts'
+import { runJsonSuite } from './suites/json-suite.ts'
+import { displayComparison, displaySingleSuite } from './utils/display.ts'
 
-export type RunnerOptions = {
+export interface RunnerOptions {
   suite?: 'bitf' | 'json' | 'both'
   compare?: boolean
   verbose?: boolean
 }
 
 export async function runBenchmarks(options: RunnerOptions = {}) {
-  const { suite = 'both', compare = suite === 'both' } = options
+  const { suite = 'both' } = options
 
   console.log('# bitf benchmarks')
   console.log(`# Node ${process.version}`)
@@ -26,7 +26,9 @@ export async function runBenchmarks(options: RunnerOptions = {}) {
       }
     } catch (error) {
       console.error('❌ bitf suite failed:', error)
-      if (suite === 'bitf') process.exit(1)
+      if (suite === 'bitf') {
+        process.exit(1)
+      }
     }
   }
 
@@ -44,7 +46,9 @@ export async function runBenchmarks(options: RunnerOptions = {}) {
       }
     } catch (error) {
       console.error('❌ JSON suite failed:', error)
-      if (suite === 'json') process.exit(1)
+      if (suite === 'json') {
+        process.exit(1)
+      }
     }
   }
 
@@ -57,16 +61,16 @@ export async function runBenchmarks(options: RunnerOptions = {}) {
 
     global.gc()
     const bitfBefore = process.memoryUsage().heapUsed
-    const { bitflag } = await import('../src/index')
-    const { FLAGS } = await import('./utils/setup')
-    const bitfInstances = Array.from({ length: 1000 }, () => bitflag(FLAGS.ALL))
+    const { bitflag } = await import('../src/index.ts')
+    const { FLAGS } = await import('./utils/setup.ts')
+    const _bitfInstances = Array.from({ length: 1000 }, () => bitflag(FLAGS.ALL))
     const bitfAfter = process.memoryUsage().heapUsed
     const bitfMemory = (bitfAfter - bitfBefore) / 1000
 
     global.gc()
     const jsonBefore = process.memoryUsage().heapUsed
-    const { jsonFlag } = await import('./json-flags')
-    const jsonInstances = Array.from({ length: 1000 }, () => jsonFlag(FLAGS.ALL))
+    const { jsonFlag } = await import('./json-flags.ts')
+    const _jsonInstances = Array.from({ length: 1000 }, () => jsonFlag(FLAGS.ALL))
     const jsonAfter = process.memoryUsage().heapUsed
     const jsonMemory = (jsonAfter - jsonBefore) / 1000
 
@@ -75,7 +79,7 @@ export async function runBenchmarks(options: RunnerOptions = {}) {
     console.log(`   Ratio: ${(jsonMemory / bitfMemory).toFixed(1)}x more memory for JSON`)
   } else if (suite === 'both') {
     console.log('\n💡 Tip: Run with --expose-gc flag for memory usage comparison')
-    console.log('   node --expose-gc node_modules/.bin/tsx benchmark/index.ts')
+    console.log('   pnpm bench:gc')
   }
 }
 
