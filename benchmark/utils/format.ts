@@ -3,8 +3,8 @@ export function formatOps(ops: number): string {
     return `${(ops / 1_000_000_000).toFixed(2)}B`
   } else if (ops >= 1_000_000) {
     return `${(ops / 1_000_000).toFixed(2)}M`
-  } else if (ops >= 1_000) {
-    return `${(ops / 1_000).toFixed(2)}K`
+  } else if (ops >= 1000) {
+    return `${(ops / 1000).toFixed(2)}K`
   }
   return ops.toFixed(0)
 }
@@ -22,9 +22,8 @@ export function formatRatio(ratio: number): string {
     return `${ratio.toFixed(0)}x`
   } else if (ratio >= 10) {
     return `${ratio.toFixed(1)}x`
-  } else {
-    return `${ratio.toFixed(2)}x`
   }
+  return `${ratio.toFixed(2)}x`
 }
 
 export function formatSamples(bitfSamples: number, jsonSamples: number): string {

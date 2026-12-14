@@ -1,6 +1,6 @@
 import { Bench } from 'tinybench'
-import { bitflag, defineBitflags } from '../src/index'
-import { bitToFlagName, defineJsonFlags, jsonFlag } from './json-flags'
+import { bitflag, defineBitflags } from '../src/index.ts'
+import { defineJsonFlags, jsonFlag } from './json-flags.ts'
 
 const FLAGS = defineBitflags({
   NONE: 0,
@@ -17,7 +17,7 @@ const FLAGS = defineBitflags({
   ALL: (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7),
 })
 
-const JSON_FLAGS = defineJsonFlags(FLAGS as any)
+const JSON_FLAGS = defineJsonFlags(FLAGS)
 
 function calculateCV(stdDev: number, mean: number): number {
   return mean > 0 ? stdDev / mean : 0
@@ -28,13 +28,13 @@ function formatOps(ops: number): string {
     return `${(ops / 1_000_000_000).toFixed(2)}B`
   } else if (ops >= 1_000_000) {
     return `${(ops / 1_000_000).toFixed(2)}M`
-  } else if (ops >= 1_000) {
-    return `${(ops / 1_000).toFixed(2)}K`
+  } else if (ops >= 1000) {
+    return `${(ops / 1000).toFixed(2)}K`
   }
   return ops.toFixed(0)
 }
 
-type BenchmarkResult = {
+interface BenchmarkResult {
   name: string
   ops: number
   rme: number
@@ -57,7 +57,7 @@ export async function runOperationsBenchmark() {
   }
 
   console.log('Running warmup iterations...')
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 5; i += 1) {
     await warmup()
   }
 
@@ -71,92 +71,42 @@ export async function runOperationsBenchmark() {
 
   const bench = new Bench({
     time: 500,
-    iterations: 100000,
+    iterations: 100_000,
   })
 
   bench
-    .add('bitf.has(single)', () => {
-      return bitfSingle.has(FLAGS.FLAG_0)
-    })
-    .add('bitf.has(double)', () => {
-      return bitfMulti.has(FLAGS.FLAG_0, FLAGS.FLAG_1)
-    })
-    .add('bitf.hasAny()', () => {
-      return bitfMulti.hasAny(FLAGS.FLAG_0, FLAGS.FLAG_5)
-    })
-    .add('bitf.hasExact()', () => {
-      return bitfMulti.hasExact(FLAGS.FLAG_0, FLAGS.FLAG_1, FLAGS.FLAG_2)
-    })
+    .add('bitf.has(single)', () => bitfSingle.has(FLAGS.FLAG_0))
+    .add('bitf.has(double)', () => bitfMulti.has(FLAGS.FLAG_0, FLAGS.FLAG_1))
+    .add('bitf.hasAny()', () => bitfMulti.hasAny(FLAGS.FLAG_0, FLAGS.FLAG_5))
+    .add('bitf.hasExact()', () => bitfMulti.hasExact(FLAGS.FLAG_0, FLAGS.FLAG_1, FLAGS.FLAG_2))
 
   bench
-    .add('json.has(single)', () => {
-      return jsonSingle.has(JSON_FLAGS.FLAG_0)
-    })
-    .add('json.has(double)', () => {
-      return jsonMulti.has(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1)
-    })
-    .add('json.hasAny()', () => {
-      return jsonMulti.hasAny(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_5)
-    })
-    .add('json.hasExact()', () => {
-      return jsonMulti.hasExact(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1, JSON_FLAGS.FLAG_2)
-    })
+    .add('json.has(single)', () => jsonSingle.has(JSON_FLAGS.FLAG_0))
+    .add('json.has(double)', () => jsonMulti.has(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1))
+    .add('json.hasAny()', () => jsonMulti.hasAny(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_5))
+    .add('json.hasExact()', () =>
+      jsonMulti.hasExact(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1, JSON_FLAGS.FLAG_2)
+    )
 
   bench
-    .add('bitf.add(single)', () => {
-      return bitfSingle.add(FLAGS.FLAG_5)
-    })
-    .add('bitf.add(multiple)', () => {
-      return bitfSingle.add(FLAGS.FLAG_5, FLAGS.FLAG_6)
-    })
-    .add('bitf.remove(single)', () => {
-      return bitfMulti.remove(FLAGS.FLAG_1)
-    })
-    .add('bitf.remove(multiple)', () => {
-      return bitfAll.remove(FLAGS.FLAG_0, FLAGS.FLAG_1)
-    })
-    .add('bitf.toggle()', () => {
-      return bitfMulti.toggle(FLAGS.FLAG_5)
-    })
-    .add('bitf.clear()', () => {
-      return bitfAll.clear()
-    })
+    .add('bitf.add(single)', () => bitfSingle.add(FLAGS.FLAG_5))
+    .add('bitf.add(multiple)', () => bitfSingle.add(FLAGS.FLAG_5, FLAGS.FLAG_6))
+    .add('bitf.remove(single)', () => bitfMulti.remove(FLAGS.FLAG_1))
+    .add('bitf.remove(multiple)', () => bitfAll.remove(FLAGS.FLAG_0, FLAGS.FLAG_1))
+    .add('bitf.toggle()', () => bitfMulti.toggle(FLAGS.FLAG_5))
+    .add('bitf.clear()', () => bitfAll.clear())
 
   bench
-    .add('json.add(single)', () => {
-      return jsonSingle.add(JSON_FLAGS.FLAG_5)
-    })
-    .add('json.add(multiple)', () => {
-      return jsonSingle.add(JSON_FLAGS.FLAG_5, JSON_FLAGS.FLAG_6)
-    })
-    .add('json.remove(single)', () => {
-      return jsonMulti.remove(JSON_FLAGS.FLAG_1)
-    })
-    .add('json.remove(multiple)', () => {
-      return jsonAll.remove(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1)
-    })
-    .add('json.toggle()', () => {
-      return jsonMulti.toggle(JSON_FLAGS.FLAG_5)
-    })
-    .add('json.clear()', () => {
-      return jsonAll.clear()
-    })
+    .add('json.add(single)', () => jsonSingle.add(JSON_FLAGS.FLAG_5))
+    .add('json.add(multiple)', () => jsonSingle.add(JSON_FLAGS.FLAG_5, JSON_FLAGS.FLAG_6))
+    .add('json.remove(single)', () => jsonMulti.remove(JSON_FLAGS.FLAG_1))
+    .add('json.remove(multiple)', () => jsonAll.remove(JSON_FLAGS.FLAG_0, JSON_FLAGS.FLAG_1))
+    .add('json.toggle()', () => jsonMulti.toggle(JSON_FLAGS.FLAG_5))
+    .add('json.clear()', () => jsonAll.clear())
 
-  bench
-    .add('bitf.value', () => {
-      return bitfMulti.value
-    })
-    .add('bitf.valueOf()', () => {
-      return bitfMulti.valueOf()
-    })
+  bench.add('bitf.value', () => bitfMulti.value).add('bitf.valueOf()', () => bitfMulti.valueOf())
 
-  bench
-    .add('json.value', () => {
-      return jsonMulti.value
-    })
-    .add('json.valueOf()', () => {
-      return jsonMulti.valueOf()
-    })
+  bench.add('json.value', () => jsonMulti.value).add('json.valueOf()', () => jsonMulti.valueOf())
 
   console.log('\nRunning benchmarks (500ms each, max 100k iterations)...\n')
   await bench.run()
@@ -176,14 +126,16 @@ export async function runOperationsBenchmark() {
     'valueOf()',
   ]
 
-  const results: Map<string, { bitf?: BenchmarkResult; json?: BenchmarkResult }> = new Map()
+  const results = new Map<string, { bitf?: BenchmarkResult; json?: BenchmarkResult }>()
 
   for (const task of bench.tasks) {
     const [system, ...opParts] = task.name.split('.')
     const operation = opParts.join('.')
 
-    if (!results.has(operation)) {
-      results.set(operation, {})
+    let entry = results.get(operation)
+    if (!entry) {
+      entry = {}
+      results.set(operation, entry)
     }
 
     const result: BenchmarkResult = {
@@ -197,7 +149,6 @@ export async function runOperationsBenchmark() {
       result.cv = calculateCV(task.result.sd, task.result.mean)
     }
 
-    const entry = results.get(operation)!
     if (system === 'bitf') {
       entry.bitf = result
     } else {
@@ -215,7 +166,9 @@ export async function runOperationsBenchmark() {
 
   for (const op of operations) {
     const result = results.get(op)
-    if (!result || !result.bitf || !result.json) continue
+    if (!result || !result.bitf || !result.json) {
+      continue
+    }
 
     const ratio = result.bitf.ops / result.json.ops
     const opName = op.padEnd(18)
@@ -239,7 +192,7 @@ export async function runOperationsBenchmark() {
   for (const result of results.values()) {
     if (result.bitf && result.json) {
       totalRatio += result.bitf.ops / result.json.ops
-      count++
+      count += 1
     }
   }
 
@@ -252,15 +205,15 @@ export async function runOperationsBenchmark() {
 
     global.gc()
     const bitfBefore = process.memoryUsage().heapUsed
-    const bitfInstances = Array.from({ length: 10000 }, () => bitflag(FLAGS.ALL))
+    const _bitfInstances = Array.from({ length: 10_000 }, () => bitflag(FLAGS.ALL))
     const bitfAfter = process.memoryUsage().heapUsed
-    const bitfMemory = (bitfAfter - bitfBefore) / 10000
+    const bitfMemory = (bitfAfter - bitfBefore) / 10_000
 
     global.gc()
     const jsonBefore = process.memoryUsage().heapUsed
-    const jsonInstances = Array.from({ length: 10000 }, () => jsonFlag(FLAGS.ALL))
+    const _jsonInstances = Array.from({ length: 10_000 }, () => jsonFlag(FLAGS.ALL))
     const jsonAfter = process.memoryUsage().heapUsed
-    const jsonMemory = (jsonAfter - jsonBefore) / 10000
+    const jsonMemory = (jsonAfter - jsonBefore) / 10_000
 
     console.log(`  bitf: ~${bitfMemory.toFixed(2)} bytes per instance`)
     console.log(`  JSON:  ~${jsonMemory.toFixed(2)} bytes per instance`)

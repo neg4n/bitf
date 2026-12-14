@@ -1,5 +1,6 @@
-import { formatOps, formatRatio, formatSamples } from './format'
-import { OPERATIONS, OperationName, type SuiteResults } from './setup'
+import { formatOps, formatRatio, formatSamples } from './format.ts'
+import { OPERATIONS } from './setup.ts'
+import type { SuiteResults } from './setup.ts'
 
 export function displayComparison(bitfResults: SuiteResults, jsonResults: SuiteResults) {
   console.log(
@@ -19,11 +20,13 @@ export function displayComparison(bitfResults: SuiteResults, jsonResults: SuiteR
     const bitfResult = bitfResults.results.get(op)
     const jsonResult = jsonResults.results.get(op)
 
-    if (!bitfResult || !jsonResult) continue
+    if (!bitfResult || !jsonResult) {
+      continue
+    }
 
     const ratio = bitfResult.ops / jsonResult.ops
     totalRatio += ratio
-    validComparisons++
+    validComparisons += 1
 
     const opName = op.padEnd(18)
     const bitfOps = formatOps(bitfResult.ops).padStart(13)
@@ -59,7 +62,9 @@ export function displaySingleSuite(results: SuiteResults) {
 
   for (const op of OPERATIONS) {
     const result = results.results.get(op)
-    if (!result) continue
+    if (!result) {
+      continue
+    }
 
     const opName = op.padEnd(18)
     const ops = formatOps(result.ops).padStart(13)
