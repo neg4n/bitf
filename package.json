@@ -52,6 +52,14 @@
     "url": "https://github.com/neg4n"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neg4n/bitf.git"
+  },
+  "homepage": "https://github.com/neg4n/bitf#readme",
+  "bugs": {
+    "url": "https://github.com/neg4n/bitf/issues"
+  },
   "packageManager": "pnpm@11.28.13",
   "devDependencies": {
     "@changesets/cli": "3.1.0",
