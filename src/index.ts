@@ -6,16 +6,16 @@ export type BitflagsDefinitions<T extends Record<string, number>> = {
   readonly [K in keyof T]: Tagged<T[K], 'Bitflag'>
 }
 
-export type InferBitflagsDefinitions<T extends BitflagsDefinitions<Record<string, number>>> =
+export type InferBitflagsDefinitions<T extends BitflagsDefinitions<any>> =
   T extends BitflagsDefinitions<infer U> ? { [K in keyof U]: Bitflag } : never
 
-interface BitPosition {
+type BitPosition = {
   exact: number
   remaining: number
   visual: string
 }
 
-interface FlagDescription {
+type FlagDescription = {
   name: string
   value: number
   decimal: string
@@ -25,18 +25,18 @@ interface FlagDescription {
   bitPosition: BitPosition
 }
 
-interface BitflagOperations<T extends Record<string, number> = Record<string, number>> {
-  has: (...flags: Bitflag[]) => boolean
-  hasAny: (...flags: Bitflag[]) => boolean
-  hasExact: (...flags: Bitflag[]) => boolean
-  add: (...flags: Bitflag[]) => Bitflag
-  remove: (...flags: Bitflag[]) => Bitflag
-  toggle: (...flags: Bitflag[]) => Bitflag
-  clear: () => Bitflag
-  describe: (flagDefinitions?: BitflagsDefinitions<T>) => IterableIterator<FlagDescription>
+type BitflagOperations<T extends Record<string, number> = Record<string, number>> = {
+  has(...flags: Bitflag[]): boolean
+  hasAny(...flags: Bitflag[]): boolean
+  hasExact(...flags: Bitflag[]): boolean
+  add(...flags: Bitflag[]): Bitflag
+  remove(...flags: Bitflag[]): Bitflag
+  toggle(...flags: Bitflag[]): Bitflag
+  clear(): Bitflag
+  describe(flagDefinitions?: BitflagsDefinitions<T>): IterableIterator<FlagDescription>
   value: number
-  valueOf: () => number
-  toString: () => string
+  valueOf(): number
+  toString(): string
 }
 
 export function defineBitflags<T extends Record<string, number>>(obj: T): BitflagsDefinitions<T> {

@@ -35,6 +35,17 @@ export default defineConfig({
   },
   overrides: [
     {
+      // The published types keep their 1.0.x shape. As interfaces they would lose the implicit
+      // index signature (no longer assignable to Record<string, unknown>), and property
+      // signatures would check method parameters contravariantly.
+      files: ['src/**'],
+      rules: {
+        'typescript/consistent-type-definitions': 'off',
+        'typescript/method-signature-style': 'off',
+        'typescript/no-explicit-any': 'off',
+      },
+    },
+    {
       // The benchmarks run on Node and read process and global.gc.
       files: ['benchmark/**'],
       env: { node: true },
