@@ -1,0 +1,17 @@
+name: Refresh README
+
+# Promat regenerates the README sections between promat:begin and promat:end
+# comments, extends the year in LICENSE, and opens a pull request when either
+# changed. Edit the spec comments, not the generated regions.
+# https://github.com/neg4n/promat
+
+on:
+  schedule: [{ cron: '0 6 * * 1' }]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  promat:
+    permissions: { contents: write, pull-requests: write }
+    uses: neg4n/promat/.github/workflows/promat.yml@05e67abce781631d72af1e9726a2fddb9918a6de # v0.3.6

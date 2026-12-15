@@ -1,5 +1,19 @@
 # bitf
 
+<!-- promat:spec:badges top
+config|style=flat-square
+maintenance-complete|scope=first-party|href=#maintenance
+npm-downloads|package=bitf|period=year
+static|label=dependencies|message=0|href="https://www.npmjs.com/package/bitf?activeTab=dependencies"
+coverage|repository=neg4n/bitf
+github-license|repository=neg4n/bitf
+-->
+<!-- promat:begin:badges top -->
+
+<a href="#maintenance"><picture><source media="(prefers-color-scheme: light)" srcset="https://neg4n.dev/badges/v1/complete.svg?color=f5f5f5&labelColor=e5e5e5&logoColor=111111&scope=first-party" /><source media="(prefers-color-scheme: dark)" srcset="https://neg4n.dev/badges/v1/complete.svg?color=111111&labelColor=050505&logoColor=f5f5f5&scope=first-party" /><img align="right" width="340" alt="This software is not abandoned. It is complete. It only receives fixes for security vulnerabilities found in its own code." src="https://neg4n.dev/badges/v1/complete.svg?color=111111&labelColor=050505&logoColor=f5f5f5&scope=first-party" /></picture></a> <a href="https://www.npmjs.com/package/bitf"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/npm/dy/bitf?style=flat-square&color=f5f5f5&labelColor=e5e5e5" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/npm/dy/bitf?style=flat-square&color=111111&labelColor=050505" /><img alt="Yearly npm downloads for the bitf library" src="https://img.shields.io/npm/dy/bitf?style=flat-square&color=111111&labelColor=050505" /></picture></a> <a href="https://www.npmjs.com/package/bitf?activeTab=dependencies"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/dependencies-0-111111?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=dependencies&message=0" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dependencies-0-111111?style=flat-square&color=111111&labelColor=050505&label=dependencies&message=0" /><img alt="dependencies: 0" src="https://img.shields.io/badge/dependencies-0-111111?style=flat-square&color=111111&labelColor=050505&label=dependencies&message=0" /></picture></a> <a href="https://github.com/neg4n/bitf/blob/badges/coverage.json"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/dynamic/json?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=coverage&url=https%3A%2F%2Fraw.githubusercontent.com%2Fneg4n%2Fbitf%2Fbadges%2Fcoverage.json&query=%24.lines&suffix=%25" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/json?style=flat-square&color=111111&labelColor=050505&label=coverage&url=https%3A%2F%2Fraw.githubusercontent.com%2Fneg4n%2Fbitf%2Fbadges%2Fcoverage.json&query=%24.lines&suffix=%25" /><img alt="Test coverage for neg4n/bitf" src="https://img.shields.io/badge/dynamic/json?style=flat-square&color=111111&labelColor=050505&label=coverage&url=https%3A%2F%2Fraw.githubusercontent.com%2Fneg4n%2Fbitf%2Fbadges%2Fcoverage.json&query=%24.lines&suffix=%25" /></picture></a> <a href="https://github.com/neg4n/bitf/blob/HEAD/LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/license/neg4n/bitf?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=license&logo=github&logoColor=111111" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/license/neg4n/bitf?style=flat-square&color=111111&labelColor=050505&label=license&logo=github&logoColor=f5f5f5" /><img alt="License information for neg4n/bitf" src="https://img.shields.io/github/license/neg4n/bitf?style=flat-square&color=111111&labelColor=050505&label=license&logo=github&logoColor=f5f5f5" /></picture></a>
+
+<!-- promat:end:badges top -->
+
 `bitf` is a tiny and fast bit flags _(other terms: bit fields, optionsets)_ management library for TypeScript/JavaScript
 
 ## What are bitflags?
@@ -12,21 +26,39 @@ Bitflags are a way to represent a set of boolean options using a single integer.
 - Lightweight and fast, almost native bitwise performance with minimal abstraction layer.
 - No runtime dependencies.
 - Robust and ready-to-use on production.
-- Comprehensive tests suite with 100% test coverage.
+- Comprehensive test suite.
 - `.describe()` iterator for better debugging and visualization of the bit flags.
 - Range guards while defining bit flags.
 
 ## Installation
 
-```bash
-npm i bitf
-# or
-yarn add bitf
-# or
+<!-- promat:spec:install install
+config|from=package.json
+-->
+<!-- promat:begin:install install -->
+
+```sh
+npm install bitf
+```
+
+<details>
+<summary>pnpm, yarn, bun</summary>
+
+```sh
 pnpm add bitf
-# or
+```
+
+```sh
+yarn add bitf
+```
+
+```sh
 bun add bitf
 ```
+
+</details>
+
+<!-- promat:end:install install -->
 
 ## Usage Example
 
@@ -639,10 +671,32 @@ type UserPermissionsType = InferBitflagsDefinitions<typeof UserPermissions>;
 // Result: { READ: Bitflag; WRITE: Bitflag; DELETE: Bitflag }
 ```
 
+## Maintenance
+
+bitf is complete. Its API is stable and it has no runtime dependencies, so it only receives fixes for security vulnerabilities found in its own code.
+
 ## Benchmarks
 
 See more ["Everything About Bitflags - Benchmarks"](https://neg4n.dev/blog/everything-about-bitflags#benchmarks).
 
+## Contributors
+
+<!-- promat:spec:contributors people
+config|repository=neg4n/bitf
+-->
+<!-- promat:begin:contributors people -->
+
+[![Contributors to neg4n/bitf](https://contrib.rocks/image?repo=neg4n%2Fbitf)](https://github.com/neg4n/bitf/graphs/contributors)
+
+<!-- promat:end:contributors people -->
+
 ## License
 
-The MIT License
+<!-- promat:spec:license legal
+config|license=MIT|holder="Igor Klepacki, trading as Enfour Digital"|since=2025
+-->
+<!-- promat:begin:license legal -->
+
+Released under the [MIT](LICENSE) license. Copyright © 2025–2026 Igor Klepacki, trading as Enfour Digital.
+
+<!-- promat:end:license legal -->
