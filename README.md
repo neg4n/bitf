@@ -16,7 +16,7 @@ github-license|repository=neg4n/bitf
 
 `bitf` is a tiny and fast bit flags _(other terms: bit fields, optionsets)_ management library for TypeScript/JavaScript
 
-## What are bitflags?
+### What are bitflags?
 
 Bitflags are a way to represent a set of boolean options using a single integer. Each bit in the number corresponds to a different option, allowing for efficient storage and manipulation of multiple flags at once. Concept of creating this library originates from the article ["Everything About Bitflags"](https://neg4n.dev/blog/everything-about-bitflags).
 
