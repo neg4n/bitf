@@ -1,5 +1,11 @@
 # bitf
 
+## 1.0.3
+
+### Patch Changes
+
+- 0d40e27: Build with rolldown. The runtime behavior and the type declarations are unchanged.
+
 ## 1.0.2 (2025-10-10)
 
 [Compare changes](https://github.com/neg4n/bitf/compare/v1.0.1...v1.0.2)
