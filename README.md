@@ -22,7 +22,7 @@ Bitflags are a way to represent a set of boolean options using a single integer.
 
 ### Features
 
-- Type safety via [Tagged](https://github.com/sindresorhus/type-fest/blob/main/source/tagged.d.ts) types.
+- Type safety via [Tagged](https://github.com/sindresorhus/type-fest/blob/main/source/tagged.d.ts) types. Install `type-fest` as a dev dependency to turn on the strict `Bitflag` checks. Without it, `Bitflag` is `any`.
 - Lightweight and fast, almost native bitwise performance with minimal abstraction layer.
 - No runtime dependencies.
 - Robust and ready-to-use on production.
