@@ -36,7 +36,9 @@ export default defineConfig([
   },
   {
     ...shared,
-    output: { dir: 'dist' },
+    // The declarations start with the `type-fest` import. The banner must stay directly above it,
+    // so that projects without `type-fest` do not get TS2307.
+    output: { dir: 'dist', banner: '// @ts-ignore' },
     plugins: [dts({ dtsOnly: true, sourcemap: false, tsconfig: './tsconfig.build.json' })],
   },
 ])
