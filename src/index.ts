@@ -1,4 +1,9 @@
-import type { Tagged } from 'type-fest'
+declare const tag: unique symbol
+
+// Exported because declaration files generated from code that uses bitf refer to it by name (TS4023 otherwise).
+export type Tagged<Type, TagName extends PropertyKey> = Type & {
+  readonly [tag]: Record<TagName, never>
+}
 
 export type Bitflag = Tagged<number, 'Bitflag'>
 
