@@ -1,5 +1,11 @@
 # bitf
 
+## 1.0.4
+
+### Patch Changes
+
+- ac40431: Fix the `Cannot find module 'type-fest'` error in TypeScript projects that do not have `type-fest` installed. The types behave as before in every other setup.
+
 ## 1.0.3
 
 ### Patch Changes
